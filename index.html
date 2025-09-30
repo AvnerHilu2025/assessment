@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Human Factor Maturity Assessment Tool - GINOM</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2C3E50;
+            --secondary-color: #3498DB;
+            --accent-color: #E74C3C;
+            --success-color: #27AE60;
+            --warning-color: #F39C12;
+            --danger-color: #E74C3C;
+            --light-bg: #ECF0F1;
+            --text-dark: #2C3E50;
+            --text-light: #7F8C8D;
+            --card-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .assessment-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            overflow: hidden;
+            margin: 20px auto;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+        }
+
+        .logo-corner {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            font-family: Arial, sans-serif;
+            font-weight: bold;
+            color: #2C3E50;
+            font-size: 18px;
+            z-index: 10;
+        }
+
+        .logo-icon {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            margin-right: 8px;
+            position: relative;
+        }
+
+        .logo-icon::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 24px;
+            height: 24px;
+            border: 3px solid #2C3E50;
+            border-radius: 50%;
+            border-right-color: transparent;
+            border-bottom-color: transparent;
+            transform: rotate(-45deg);
+        }
+
+        .logo-icon::after {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            width: 8px;
+            height: 8px;
+            background: #2C3E50;
+            border-radius: 50%;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.2);
+            height: 8px;
+            border-radius: 10px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: white;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .intro-section {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .intro-section h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        .intro-section p {
+            color: var(--text-light);
+            font-size: 1.1em;
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .category-badge {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            box-shadow: var(--card-shadow);
+        }
+
+        .question-container {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: var(--light-bg);
+            border-radius: 15px;
+            transition: var(--transition);
+        }
+
+        .question-container:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--card-shadow);
+        }
+
+        .question-header {
+            display: flex;
+            align-items: start;
+            margin-bottom: 20px;
+        }
+
+        .question-number {
+            background: var(--secondary-color);
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .question-text {
+            flex: 1;
+            font-size: 1.1em;
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+
+        .category-label {
+            display: inline-block;
+            background: var(--secondary-color);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .radio-group {
+            display: grid;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .radio-option {
+            position: relative;
+            padding-left: 35px;
+            cursor: pointer;
+            transition: var(--transition);
+            padding: 12px 12px 12px 40px;
+            border-radius: 8px;
+            background: white;
+            border: 2px solid transparent;
+        }
+
+        .radio-option:hover {
+            background: #f8f9fa;
+            border-color: var(--secondary-color);
+        }
+
+        .radio-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .radio-option .checkmark {
+            position: absolute;
+            top: 50%;
+            left: 12px;
+            transform: translateY(-50%);
+            height: 20px;
+            width: 20px;
+            background-color: white;
+            border: 2px solid #ddd;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .radio-option input[type="radio"]:checked ~ .checkmark {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+
+        .radio-option input[type="radio"]:checked ~ .checkmark:after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: white;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--secondary-color), #2980B9);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--secondary-color);
+            border: 2px solid var(--secondary-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        .results-section {
+            padding: 20px;
+        }
+
+        .maturity-score {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 30px;
+            position: relative;
+        }
+
+        .score-circle svg {
+            transform: rotate(-90deg);
+        }
+
+        .score-circle .score-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3em;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .score-circle .score-label {
+            position: absolute;
+            top: 65%;
+            left: 50%;
+            transform: translate(-50%, 0);
+            font-size: 0.9em;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .maturity-level {
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .maturity-level h3 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .level-initial { background: linear-gradient(135deg, #f5f5f5, #e0e0e0); color: #666; }
+        .level-developing { background: linear-gradient(135deg, #FFF3E0, #FFE0B2); color: #E65100; }
+        .level-defined { background: linear-gradient(135deg, #E8F5E9, #C8E6C9); color: #2E7D32; }
+        .level-managed { background: linear-gradient(135deg, #E3F2FD, #BBDEFB); color: #1565C0; }
+        .level-optimized { background: linear-gradient(135deg, #F3E5F5, #E1BEE7); color: #6A1B9A; }
+
+        .category-results {
+            margin: 40px 0;
+        }
+
+        .category-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: var(--card-shadow);
+            border-left: 5px solid var(--secondary-color);
+        }
+
+        .category-card h4 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .score-bar {
+            background: var(--light-bg);
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+            margin: 15px 0;
+        }
+
+        .score-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary-color), var(--success-color));
+            border-radius: 15px;
+            transition: width 1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .strengths-weaknesses {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 40px 0;
+        }
+
+        .analysis-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .analysis-card h4 {
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .strength-item, .weakness-item, .recommendation-item {
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 10px;
+            display: flex;
+            align-items: start;
+            gap: 10px;
+        }
+
+        .strength-item {
+            background: #E8F5E9;
+            color: #2E7D32;
+        }
+
+        .weakness-item {
+            background: #FFEBEE;
+            color: #C62828;
+        }
+
+        .recommendation-item {
+            background: #E3F2FD;
+            color: #1565C0;
+            border-left: 4px solid #1565C0;
+        }
+
+        .icon {
+            font-size: 1.2em;
+        }
+
+        .radar-chart-container {
+            max-width: 500px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: var(--card-shadow);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .category-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .strengths-weaknesses {
+                grid-template-columns: 1fr;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid var(--light-bg);
+            border-top: 4px solid var(--secondary-color);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .export-section {
+            text-align: center;
+            margin: 40px 0;
+            padding: 30px;
+            background: var(--light-bg);
+            border-radius: 15px;
+        }
+
+        .info-tooltip {
+            display: inline-block;
+            background: var(--primary-color);
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            text-align: center;
+            font-size: 0.8em;
+            cursor: help;
+            margin-left: 5px;
+            position: relative;
+        }
+
+        .info-tooltip:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary-color);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            white-space: nowrap;
+            font-size: 0.9rem;
+            z-index: 1000;
+            box-shadow: var(--card-shadow);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="assessment-card" style="position: relative;">
+            <!-- GINOM Logo - Bottom right corner -->
+            <div style="position: absolute; bottom: 15px; right: 15px; background: white; padding: 8px 12px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); z-index: 100;">
+                <svg width="100" height="35" viewBox="0 0 816 280" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: block;">
+                    <path d="M313.206 64.0598H289.998V87.2685H313.206V64.0598Z" fill="black"/>
+                    <path d="M313.206 105.455H289.998V216.993H313.206V105.455Z" fill="black"/>
+                    <path d="M414.161 109.374C421.083 113.622 426.481 119.418 430.353 126.763C434.225 134.108 436.149 142.345 436.149 151.427V217.016H412.94V154.313C412.94 145.396 410.523 138.215 405.689 132.771C400.855 127.35 394.284 124.628 385.954 124.628C377.623 124.628 370.935 127.373 365.42 132.888C359.929 138.379 357.16 145.536 357.16 154.313V217.016H333.951V105.455H356.479V118.62C360.938 113.575 366.077 109.703 371.874 107.027C377.67 104.352 383.912 103.015 390.623 103.015C399.4 103.015 407.238 105.127 414.161 109.374Z" fill="black"/>
+                    <path d="M478.952 211.994C469.871 207.019 462.643 200.097 457.199 191.25C451.778 182.403 449.056 172.382 449.056 161.236C449.056 150.089 451.778 140.069 457.199 131.222C462.619 122.375 469.894 115.452 478.952 110.477C488.034 105.502 497.82 103.015 508.403 103.015C518.987 103.015 528.772 105.502 537.854 110.477C546.936 115.452 554.163 122.375 559.608 131.222C565.029 140.069 567.751 150.089 567.751 161.236C567.751 172.382 565.029 182.403 559.608 191.25C554.187 200.097 546.912 207.019 537.854 211.994C528.772 216.969 518.963 219.457 508.403 219.457C497.843 219.457 488.034 216.969 478.952 211.994ZM526.473 193.033C531.964 189.842 536.305 185.454 539.426 179.868C542.547 174.283 544.096 168.088 544.096 161.236C544.096 154.383 542.547 148.188 539.426 142.603C536.305 137.018 531.987 132.63 526.473 129.438C520.981 126.247 514.95 124.651 508.403 124.651C501.856 124.651 495.614 126.27 490.099 129.438C484.608 132.63 480.267 137.018 477.145 142.603C474.024 148.188 472.476 154.383 472.476 161.236C472.476 168.088 474.024 174.283 477.145 179.868C480.267 185.454 484.584 189.842 490.099 193.033C495.59 196.225 501.692 197.821 508.403 197.821C515.115 197.821 520.981 196.225 526.473 193.033Z" fill="black"/>
+                    <path d="M728.592 109.046C734.998 113.058 739.926 118.69 743.423 125.895C746.919 133.123 748.656 141.266 748.656 150.324V217.016H725.447V152.764C725.447 144.434 723.288 137.675 718.97 132.465C714.653 127.256 708.927 124.675 701.793 124.675C694.659 124.675 688.769 127.35 683.723 132.7C678.678 138.051 676.144 144.739 676.144 152.764V217.016H652.935V152.764C652.935 144.434 650.823 137.675 646.575 132.465C642.328 127.256 636.579 124.675 629.28 124.675C621.982 124.675 616.303 127.303 611.328 132.583C606.353 137.863 603.866 144.598 603.866 152.764V217.016H580.657V105.455H602.739V119.066C606.611 113.716 611.281 109.703 616.796 107.027C622.287 104.352 628.177 103.015 634.42 103.015C641.859 103.015 648.734 104.986 655.047 108.928C661.36 112.871 666.241 118.033 669.667 124.44C673.82 117.588 679.077 112.307 685.413 108.6C691.726 104.869 698.836 103.015 706.721 103.015C714.606 103.015 722.185 105.009 728.568 109.046H728.592Z" fill="black"/>
+                    <path d="M134.667 139.812C134.667 135.704 135.133 131.712 135.996 127.859H67V151.742H135.996C135.133 147.888 134.667 143.896 134.667 139.789V139.812Z" fill="black"/>
+                    <path d="M134.755 67.2029L117.799 84.1587L143.303 109.662C147.657 102.852 153.448 97.0609 160.258 92.7062L134.755 67.2029Z" fill="black"/>
+                    <path d="M134.755 212.398L117.799 195.291L143.303 169.56C147.657 176.431 153.448 182.273 160.258 186.667L134.755 212.398Z" fill="black"/>
+                    <path d="M269.265 127.882H202.202V151.908H244.72C243.298 158.362 240.733 164.398 237.26 169.807C232.878 176.631 227.051 182.435 220.197 186.799C214.766 190.258 208.706 192.812 202.225 194.228C198.333 195.087 194.3 195.551 190.151 195.551C189.964 195.551 189.801 195.551 189.615 195.551C185.652 195.505 181.806 195.063 178.076 194.251V218.695C181.829 219.276 185.699 219.554 189.615 219.601C189.801 219.601 189.964 219.601 190.151 219.601C194.253 219.601 198.286 219.299 202.225 218.695C215.302 216.722 227.33 211.569 237.54 204.071C244.044 199.288 249.801 193.555 254.603 187.078C262.132 176.91 267.284 164.932 269.288 151.908C269.894 147.985 270.197 143.969 270.197 139.884C270.197 135.798 269.894 131.782 269.288 127.859L269.265 127.882Z" fill="black"/>
+                    <path d="M254.655 92.6125C252.253 89.3536 249.617 86.3042 246.771 83.441C245.348 82.021 243.855 80.6476 242.339 79.3208C240.823 77.9939 239.237 76.7602 237.604 75.5497C236.321 74.6186 235.015 73.7108 233.685 72.8495C232.356 71.9882 231.003 71.1502 229.603 70.382C221.299 65.6798 212.062 62.3976 202.242 60.9078C198.3 60.3026 194.264 60 190.159 60C189.972 60 189.809 60 189.623 60C187.663 60 185.727 60.0931 183.791 60.2561C181.878 60.3957 179.966 60.6285 178.076 60.9078V85.4196C181.808 84.6049 185.657 84.1393 189.623 84.116C189.809 84.116 189.972 84.116 190.159 84.116C192.235 84.116 194.288 84.2324 196.294 84.4652C198.3 84.698 200.282 85.0239 202.242 85.4429C208.726 86.8629 214.791 89.4234 220.226 92.8919C223.655 95.08 226.827 97.6406 229.697 100.481L233.849 105.113H262.236C260.09 100.713 257.548 96.5232 254.679 92.6125H254.655Z" fill="black"/>
+                </svg>
+            </div>
+            <div class="header">
+                <h1>Human Factor Maturity Assessment</h1>
+                <p>GINOM Resilience Framework - Comprehensive Organizational Evaluation</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="content">
+                <!-- Welcome Screen -->
+                <div id="welcomeScreen" class="screen active">
+                    <div class="intro-section">
+                        <h2>Welcome to Your Human Factor Journey</h2>
+                        <p>This comprehensive assessment evaluates your organization's maturity across six critical human factor dimensions that determine resilience in complex systems.</p>
+                        
+                        <div class="category-grid">
+                            <div class="category-badge">🧠 Cognitive Readiness</div>
+                            <div class="category-badge">💬 Communication Systems</div>
+                            <div class="category-badge">🤝 Leadership & Culture</div>
+                            <div class="category-badge">🎯 Training & Preparedness</div>
+                            <div class="category-badge">⚡ Stress Management</div>
+                            <div class="category-badge">📊 Learning & Adaptation</div>
+                        </div>
+                        
+                        <p style="margin-top: 30px;"><strong>Duration:</strong> 10-15 minutes | <strong>Questions:</strong> 30 items | <strong>Output:</strong> Detailed analysis & recommendations</p>
+                        
+                        <div class="button-group">
+                            <button class="btn btn-primary" onclick="startAssessment()">Begin Assessment</button>
+                            <button class="btn btn-secondary" onclick="showDisclaimer()">Legal Disclaimer</button>
+                        </div>
+                        
+                        <p style="margin-top: 30px; font-size: 0.9em; color: #666;">©2025 EIS Council Proprietary. All Rights Reserved.</p>
+                    </div>
+                </div>
+
+                <!-- Disclaimer Screen -->
+                <div id="disclaimerScreen" class="screen">
+                    <div class="intro-section">
+                        <h2>Legal Disclaimer for Tool Use and Results</h2>
+                        
+                        <div style="text-align: left; background: #f8f9fa; padding: 30px; border-radius: 15px; margin: 20px 0;">
+                            <p style="margin-bottom: 20px;"><strong>EIS Council</strong> provides this tool and its results for informational purposes only. By using this tool, you acknowledge and agree to the following terms:</p>
+                            
+                            <h3 style="color: var(--primary-color); margin: 25px 0 15px 0;">No Responsibility for Use or Decisions</h3>
+                            <ul style="line-height: 1.8; color: #555;">
+                                <li><strong>EIS Council</strong> is <strong>not responsible</strong> for any use you make of this tool or the information and results it provides.</li>
+                                <li>The results generated by this tool are <strong>not professional advice</strong> (including, but not limited to, legal, financial, or technical advice). You should not rely solely on these results for making any critical decision.</li>
+                                <li>You are <strong>solely responsible</strong> for any decisions, actions, or inactions you take based on the use of this tool and its results.</li>
+                            </ul>
+                            
+                            <h3 style="color: var(--primary-color); margin: 25px 0 15px 0;">Limitation of Liability</h3>
+                            <p style="margin-bottom: 10px;"><strong>EIS Council</strong> and its affiliates, directors, officers, employees, agents, or licensors shall <strong>not be liable</strong> for any direct, indirect, incidental, special, consequential, or punitive damages, including but not limited to, loss of profits, data, use, goodwill, or other intangible losses, resulting from:</p>
+                            <ol style="line-height: 1.8; color: #555;">
+                                <li>Your access to or use of, or inability to access or use, the tool;</li>
+                                <li>Any conduct or content of any third party on the tool;</li>
+                                <li>Any content obtained from the tool; and</li>
+                                <li>Unauthorized access, use, or alteration of your transmissions or content.</li>
+                            </ol>
+                            
+                            <h3 style="color: var(--primary-color); margin: 25px 0 15px 0;">Accuracy and Warranties</h3>
+                            <ul style="line-height: 1.8; color: #555;">
+                                <li>This tool and its results are provided on an <strong>"as-is" and "as-available" basis</strong> without any warranties of any kind, either express or implied, including, but not limited to, implied warranties of merchantability, fitness for a particular purpose, or non-infringement.</li>
+                                <li><strong>EIS Council</strong> does not warrant that the tool will operate without interruption or error, that its results will be accurate, complete, or reliable, or that the tool or its server are free of viruses or other harmful components.</li>
+                            </ul>
+                            
+                            <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 20px; margin-top: 30px; border-radius: 8px;">
+                                <p style="margin: 0; font-weight: 600; color: #856404;">
+                                    <strong>By proceeding to use this tool, you agree to these terms and waive any claims against EIS Council related to your use of the tool and its results.</strong>
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="button-group">
+                            <button class="btn btn-secondary" onclick="backToWelcome()">← Back</button>
+                            <button class="btn btn-primary" onclick="acceptDisclaimer()">I Accept - Begin Assessment</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Questions Screen -->
+                <div id="questionsScreen" class="screen">
+                    <div id="questionsContainer"></div>
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="previousQuestion()" id="prevBtn" style="display: none;">Previous</button>
+                        <button class="btn btn-primary" onclick="nextQuestion()" id="nextBtn">Next</button>
+                        <button class="btn btn-primary" onclick="submitAssessment()" id="submitBtn" style="display: none;">View Results</button>
+                    </div>
+                </div>
+
+                <!-- Results Screen -->
+                <div id="resultsScreen" class="screen">
+                    <div class="results-section">
+                        <div class="maturity-score">
+                            <div class="score-circle">
+                                <svg width="200" height="200">
+                                    <circle cx="100" cy="100" r="90" fill="none" stroke="#e0e0e0" stroke-width="15"></circle>
+                                    <circle id="scoreCircle" cx="100" cy="100" r="90" fill="none" stroke="url(#gradient)" stroke-width="15" stroke-dasharray="565.48" stroke-dashoffset="565.48" stroke-linecap="round"></circle>
+                                    <defs>
+                                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" style="stop-color:#3498DB;stop-opacity:1" />
+                                            <stop offset="100%" style="stop-color:#27AE60;stop-opacity:1" />
+                                        </linearGradient>
+                                    </defs>
+                                </svg>
+                                <div class="score-text" id="scoreText">0</div>
+                                <div class="score-label">Overall Score</div>
+                            </div>
+                            <div id="maturityLevel" class="maturity-level"></div>
+                        </div>
+
+                        <div class="radar-chart-container">
+                            <canvas id="radarChart" width="400" height="400"></canvas>
+                        </div>
+
+                        <div class="category-results" id="categoryResults"></div>
+
+                        <div class="strengths-weaknesses">
+                            <div class="analysis-card">
+                                <h4>💪 Key Strengths</h4>
+                                <div id="strengthsList"></div>
+                            </div>
+                            <div class="analysis-card">
+                                <h4>⚠️ Areas for Improvement</h4>
+                                <div id="weaknessesList"></div>
+                            </div>
+                        </div>
+
+                        <div class="analysis-card">
+                            <h4>📋 Priority Recommendations</h4>
+                            <div id="recommendationsList"></div>
+                        </div>
+
+                        <div class="export-section">
+                            <h3>Export Your Results</h3>
+                            <p>Download a detailed report of your assessment results and action plan.</p>
+                            <div class="button-group">
+                                <button class="btn btn-primary" onclick="exportResults()">📄 Download Text Report</button>
+                                <button class="btn btn-secondary" onclick="restartAssessment()">🔄 Retake Assessment</button>
+                            </div>
+                            <p style="margin-top: 20px; font-size: 0.9em; color: #666;">©2025 EIS Council Proprietary. All Rights Reserved.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // PROTECTION MEASURES
+        // Disable right-click context menu
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            return false;
+        });
+
+        // Disable text selection
+        document.addEventListener('selectstart', function(e) {
+            e.preventDefault();
+            return false;
+        });
+
+        // Disable key combinations for viewing source
+        document.addEventListener('keydown', function(e) {
+            // Disable F12
+            if(e.keyCode == 123) {
+                e.preventDefault();
+                return false;
+            }
+            // Disable Ctrl+Shift+I (Dev Tools)
+            if(e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) {
+                e.preventDefault();
+                return false;
+            }
+            // Disable Ctrl+Shift+C (Inspect)
+            if(e.ctrlKey && e.shiftKey && e.keyCode == 'C'.charCodeAt(0)) {
+                e.preventDefault();
+                return false;
+            }
+            // Disable Ctrl+Shift+J (Console)
+            if(e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) {
+                e.preventDefault();
+                return false;
+            }
+            // Disable Ctrl+U (View Source)
+            if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) {
+                e.preventDefault();
+                return false;
+            }
+            // Disable Ctrl+S (Save Page)
+            if(e.ctrlKey && e.keyCode == 'S'.charCodeAt(0)) {
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        // Disable print
+        window.addEventListener('beforeprint', function(e) {
+            alert('Printing is disabled for this assessment tool.');
+            return false;
+        });
+
+        // Console warning message (only display once)
+        if (typeof console !== 'undefined' && typeof console.log === 'function') {
+            console.log('%cSTOP!', 'color: red; font-size: 50px; font-weight: bold;');
+            console.log('%cThis is a browser feature intended for developers. Content here is proprietary and protected by copyright law.', 'color: red; font-size: 16px;');
+            console.log('%c© 2025 EIS Council Proprietary. All Rights Reserved.', 'color: red; font-size: 14px; font-weight: bold;');
+        }
+
+        // Assessment Questions Database
+        const questions = [
+            // Cognitive Readiness & Flexibility
+            {
+                id: 1,
+                category: "Cognitive Readiness",
+                text: "How well do team members adapt their problem-solving approaches when standard procedures fail?",
+                options: [
+                    { text: "Rarely adapt, stick to known procedures", value: 1 },
+                    { text: "Some adaptation with guidance", value: 2 },
+                    { text: "Moderate flexibility in approach", value: 3 },
+                    { text: "Good adaptive problem-solving", value: 4 },
+                    { text: "Excellent creative adaptation", value: 5 }
+                ]
+            },
+            {
+                id: 2,
+                category: "Cognitive Readiness",
+                text: "How effectively does your organization identify and correct cognitive biases in decision-making?",
+                options: [
+                    { text: "No awareness of cognitive biases", value: 1 },
+                    { text: "Limited awareness, no formal process", value: 2 },
+                    { text: "Some training on bias recognition", value: 3 },
+                    { text: "Regular bias checks in decisions", value: 4 },
+                    { text: "Systematic bias mitigation protocols", value: 5 }
+                ]
+            },
+            {
+                id: 3,
+                category: "Cognitive Readiness",
+                text: "How quickly can teams shift between different operational modes during crisis?",
+                options: [
+                    { text: "Very slow, significant confusion", value: 1 },
+                    { text: "Slow with multiple errors", value: 2 },
+                    { text: "Moderate speed with some issues", value: 3 },
+                    { text: "Quick with minimal disruption", value: 4 },
+                    { text: "Seamless, practiced transitions", value: 5 }
+                ]
+            },
+            {
+                id: 4,
+                category: "Cognitive Readiness",
+                text: "How well do teams maintain situational awareness under information overload?",
+                options: [
+                    { text: "Quickly overwhelmed, lose focus", value: 1 },
+                    { text: "Struggle to prioritize information", value: 2 },
+                    { text: "Moderate ability to filter", value: 3 },
+                    { text: "Good information management", value: 4 },
+                    { text: "Excellent synthesis and prioritization", value: 5 }
+                ]
+            },
+            {
+                id: 5,
+                category: "Cognitive Readiness",
+                text: "How effectively do teams recognize early warning signals of system issues?",
+                options: [
+                    { text: "Miss most warning signals", value: 1 },
+                    { text: "Recognize obvious signals only", value: 2 },
+                    { text: "Detect moderate-level warnings", value: 3 },
+                    { text: "Good pattern recognition", value: 4 },
+                    { text: "Excellent predictive awareness", value: 5 }
+                ]
+            },
+
+            // Communication Effectiveness
+            {
+                id: 6,
+                category: "Communication Systems",
+                text: "How clear and consistent is crisis communication across all organizational levels?",
+                options: [
+                    { text: "Chaotic, contradictory messages", value: 1 },
+                    { text: "Frequent miscommunication", value: 2 },
+                    { text: "Generally clear with some gaps", value: 3 },
+                    { text: "Clear, coordinated messaging", value: 4 },
+                    { text: "Exceptional clarity and alignment", value: 5 }
+                ]
+            },
+            {
+                id: 7,
+                category: "Communication Systems",
+                text: "How well do informal communication networks function during emergencies?",
+                options: [
+                    { text: "No informal networks exist", value: 1 },
+                    { text: "Minimal informal coordination", value: 2 },
+                    { text: "Some informal communication", value: 3 },
+                    { text: "Active informal networks", value: 4 },
+                    { text: "Highly effective informal systems", value: 5 }
+                ]
+            },
+            {
+                id: 8,
+                category: "Communication Systems",
+                text: "How effectively does your organization manage communication redundancy?",
+                options: [
+                    { text: "Single point of failure", value: 1 },
+                    { text: "Limited backup channels", value: 2 },
+                    { text: "Basic redundancy in place", value: 3 },
+                    { text: "Multiple reliable channels", value: 4 },
+                    { text: "Comprehensive failover systems", value: 5 }
+                ]
+            },
+            {
+                id: 9,
+                category: "Communication Systems",
+                text: "How well do teams communicate across functional boundaries during crisis?",
+                options: [
+                    { text: "Severe silos, no cross-talk", value: 1 },
+                    { text: "Limited cross-functional communication", value: 2 },
+                    { text: "Moderate boundary spanning", value: 3 },
+                    { text: "Good interdepartmental coordination", value: 4 },
+                    { text: "Seamless cross-functional integration", value: 5 }
+                ]
+            },
+            {
+                id: 10,
+                category: "Communication Systems",
+                text: "How quickly is critical information disseminated during emergencies?",
+                options: [
+                    { text: "Very slow, hours or days", value: 1 },
+                    { text: "Slow, significant delays", value: 2 },
+                    { text: "Moderate speed", value: 3 },
+                    { text: "Fast, within minutes", value: 4 },
+                    { text: "Near-instantaneous propagation", value: 5 }
+                ]
+            },
+
+            // Leadership & Organizational Culture
+            {
+                id: 11,
+                category: "Leadership & Culture",
+                text: "How psychologically safe do employees feel to report problems or dissent?",
+                options: [
+                    { text: "Fear of retribution, no reporting", value: 1 },
+                    { text: "Hesitant to speak up", value: 2 },
+                    { text: "Some comfort with escalation", value: 3 },
+                    { text: "Generally safe environment", value: 4 },
+                    { text: "Highly encouraged dissent culture", value: 5 }
+                ]
+            },
+            {
+                id: 12,
+                category: "Leadership & Culture",
+                text: "How well do leaders maintain team morale during prolonged crisis?",
+                options: [
+                    { text: "Morale collapses quickly", value: 1 },
+                    { text: "Significant morale issues", value: 2 },
+                    { text: "Moderate morale maintenance", value: 3 },
+                    { text: "Good morale preservation", value: 4 },
+                    { text: "Excellent morale even in crisis", value: 5 }
+                ]
+            },
+            {
+                id: 13,
+                category: "Leadership & Culture",
+                text: "How distributed is decision-making authority during emergencies?",
+                options: [
+                    { text: "Completely centralized, bottlenecks", value: 1 },
+                    { text: "Mostly centralized", value: 2 },
+                    { text: "Some delegation exists", value: 3 },
+                    { text: "Well-distributed authority", value: 4 },
+                    { text: "Optimal autonomous decision-making", value: 5 }
+                ]
+            },
+            {
+                id: 14,
+                category: "Leadership & Culture",
+                text: "How strong is the culture of continuous learning from failures?",
+                options: [
+                    { text: "Blame culture, hide failures", value: 1 },
+                    { text: "Limited learning, some blame", value: 2 },
+                    { text: "Basic after-action reviews", value: 3 },
+                    { text: "Good failure analysis culture", value: 4 },
+                    { text: "Exceptional learning culture", value: 5 }
+                ]
+            },
+            {
+                id: 15,
+                category: "Leadership & Culture",
+                text: "How well do leaders model resilient behavior under stress?",
+                options: [
+                    { text: "Leaders panic or withdraw", value: 1 },
+                    { text: "Visible stress impacts teams", value: 2 },
+                    { text: "Moderate composure", value: 3 },
+                    { text: "Good stress management", value: 4 },
+                    { text: "Exceptional calm and clarity", value: 5 }
+                ]
+            },
+
+            // Training & Preparedness
+            {
+                id: 16,
+                category: "Training & Preparedness",
+                text: "How realistic and comprehensive are crisis simulation exercises?",
+                options: [
+                    { text: "No simulations conducted", value: 1 },
+                    { text: "Basic, unrealistic drills", value: 2 },
+                    { text: "Moderate realism in training", value: 3 },
+                    { text: "Realistic, regular simulations", value: 4 },
+                    { text: "Highly immersive, frequent exercises", value: 5 }
+                ]
+            },
+            {
+                id: 17,
+                category: "Training & Preparedness",
+                text: "How well are teams cross-trained for multiple roles?",
+                options: [
+                    { text: "No cross-training", value: 1 },
+                    { text: "Minimal role flexibility", value: 2 },
+                    { text: "Some cross-training exists", value: 3 },
+                    { text: "Good role redundancy", value: 4 },
+                    { text: "Comprehensive multi-role capability", value: 5 }
+                ]
+            },
+            {
+                id: 18,
+                category: "Training & Preparedness",
+                text: "How frequently are emergency procedures practiced and updated?",
+                options: [
+                    { text: "Never or very rarely", value: 1 },
+                    { text: "Annual updates only", value: 2 },
+                    { text: "Semi-annual practice", value: 3 },
+                    { text: "Quarterly exercises", value: 4 },
+                    { text: "Monthly or more frequent", value: 5 }
+                ]
+            },
+            {
+                id: 19,
+                category: "Training & Preparedness",
+                text: "How well does training address psychological aspects of crisis response?",
+                options: [
+                    { text: "No psychological training", value: 1 },
+                    { text: "Minimal stress preparation", value: 2 },
+                    { text: "Basic stress management covered", value: 3 },
+                    { text: "Good psychological preparedness", value: 4 },
+                    { text: "Comprehensive mental resilience training", value: 5 }
+                ]
+            },
+            {
+                id: 20,
+                category: "Training & Preparedness",
+                text: "How effectively are lessons from past incidents incorporated into training?",
+                options: [
+                    { text: "No incorporation of lessons", value: 1 },
+                    { text: "Occasional mentions only", value: 2 },
+                    { text: "Some case studies included", value: 3 },
+                    { text: "Regular integration of lessons", value: 4 },
+                    { text: "Systematic lesson integration", value: 5 }
+                ]
+            },
+
+            // Stress Management & Well-being
+            {
+                id: 21,
+                category: "Stress Management",
+                text: "What support systems exist for employee mental health during crisis?",
+                options: [
+                    { text: "No support systems", value: 1 },
+                    { text: "Minimal, reactive support only", value: 2 },
+                    { text: "Basic EAP available", value: 3 },
+                    { text: "Proactive support programs", value: 4 },
+                    { text: "Comprehensive wellness ecosystem", value: 5 }
+                ]
+            },
+            {
+                id: 22,
+                category: "Stress Management",
+                text: "How well do teams manage fatigue during extended operations?",
+                options: [
+                    { text: "No fatigue management", value: 1 },
+                    { text: "Poor rotation, burnout common", value: 2 },
+                    { text: "Basic shift management", value: 3 },
+                    { text: "Good fatigue protocols", value: 4 },
+                    { text: "Excellent fatigue prevention", value: 5 }
+                ]
+            },
+            {
+                id: 23,
+                category: "Stress Management",
+                text: "How effectively is emotional contagion managed during high-stress events?",
+                options: [
+                    { text: "Panic spreads unchecked", value: 1 },
+                    { text: "Limited emotional regulation", value: 2 },
+                    { text: "Some emotional management", value: 3 },
+                    { text: "Good emotional stability", value: 4 },
+                    { text: "Excellent emotional resilience", value: 5 }
+                ]
+            },
+            {
+                id: 24,
+                category: "Stress Management",
+                text: "How well are stress indicators monitored and addressed?",
+                options: [
+                    { text: "No monitoring exists", value: 1 },
+                    { text: "Reactive to breakdowns only", value: 2 },
+                    { text: "Basic stress awareness", value: 3 },
+                    { text: "Regular stress monitoring", value: 4 },
+                    { text: "Predictive stress management", value: 5 }
+                ]
+            },
+            {
+                id: 25,
+                category: "Stress Management",
+                text: "How quickly do teams recover psychologically after crisis events?",
+                options: [
+                    { text: "Very slow, lasting trauma", value: 1 },
+                    { text: "Slow recovery, some support", value: 2 },
+                    { text: "Moderate recovery time", value: 3 },
+                    { text: "Good resilience and recovery", value: 4 },
+                    { text: "Rapid bounce-back capability", value: 5 }
+                ]
+            },
+
+            // Learning & Adaptation
+            {
+                id: 26,
+                category: "Learning & Adaptation",
+                text: "How systematically are post-incident reviews conducted?",
+                options: [
+                    { text: "No reviews conducted", value: 1 },
+                    { text: "Informal discussions only", value: 2 },
+                    { text: "Basic documentation exists", value: 3 },
+                    { text: "Structured review process", value: 4 },
+                    { text: "Comprehensive analysis system", value: 5 }
+                ]
+            },
+            {
+                id: 27,
+                category: "Learning & Adaptation",
+                text: "How quickly are identified improvements implemented?",
+                options: [
+                    { text: "Never implemented", value: 1 },
+                    { text: "Very slow, years delay", value: 2 },
+                    { text: "Moderate implementation speed", value: 3 },
+                    { text: "Quick implementation", value: 4 },
+                    { text: "Rapid, agile improvement", value: 5 }
+                ]
+            },
+            {
+                id: 28,
+                category: "Learning & Adaptation",
+                text: "How well is organizational knowledge preserved and transferred?",
+                options: [
+                    { text: "Knowledge lost with turnover", value: 1 },
+                    { text: "Minimal documentation", value: 2 },
+                    { text: "Basic knowledge management", value: 3 },
+                    { text: "Good knowledge systems", value: 4 },
+                    { text: "Excellent knowledge ecosystem", value: 5 }
+                ]
+            },
+            {
+                id: 29,
+                category: "Learning & Adaptation",
+                text: "How innovative is your organization in developing resilience solutions?",
+                options: [
+                    { text: "No innovation, rigid processes", value: 1 },
+                    { text: "Rare innovation attempts", value: 2 },
+                    { text: "Some innovative thinking", value: 3 },
+                    { text: "Regular innovation cycles", value: 4 },
+                    { text: "Culture of continuous innovation", value: 5 }
+                ]
+            },
+            {
+                id: 30,
+                category: "Learning & Adaptation",
+                text: "How effectively are external best practices adopted and adapted?",
+                options: [
+                    { text: "Isolated, no external learning", value: 1 },
+                    { text: "Minimal external awareness", value: 2 },
+                    { text: "Some benchmarking occurs", value: 3 },
+                    { text: "Regular best practice adoption", value: 4 },
+                    { text: "Leading-edge practice integration", value: 5 }
+                ]
+            }
+        ];
+
+        // Global Variables
+        let currentQuestionIndex = 0;
+        let responses = {};
+        let categoryScores = {};
+
+        // Initialize Application
+        function initializeApp() {
+            currentQuestionIndex = 0;
+            renderQuestion();
+        }
+
+        // Disclaimer Functions
+        function showDisclaimer() {
+            document.getElementById('welcomeScreen').classList.remove('active');
+            document.getElementById('disclaimerScreen').classList.add('active');
+        }
+
+        function backToWelcome() {
+            document.getElementById('disclaimerScreen').classList.remove('active');
+            document.getElementById('welcomeScreen').classList.add('active');
+        }
+
+        function acceptDisclaimer() {
+            document.getElementById('disclaimerScreen').classList.remove('active');
+            document.getElementById('questionsScreen').classList.add('active');
+            renderQuestion(); // Make sure to render the first question
+            updateProgress();
+        }
+
+        // Start Assessment - Modified to go directly to questions or show disclaimer
+        function startAssessment() {
+            // Show disclaimer first
+            showDisclaimer();
+        }
+
+        // Render Current Question
+        function renderQuestion() {
+            const container = document.getElementById('questionsContainer');
+            if (!container) return;
+            
+            const question = questions[currentQuestionIndex];
+            if (!question) return;
+            
+            container.innerHTML = `
+                <div class="question-container">
+                    <div class="category-label">${question.category}</div>
+                    <div class="question-header">
+                        <div class="question-number">${currentQuestionIndex + 1}</div>
+                        <div class="question-text">${question.text}</div>
+                    </div>
+                    <div class="radio-group">
+                        ${question.options.map((option, index) => `
+                            <label class="radio-option">
+                                <input type="radio" name="q${question.id}" value="${option.value}" 
+                                    ${responses[question.id] === option.value ? 'checked' : ''}>
+                                <span class="checkmark"></span>
+                                ${option.text}
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            // Update button visibility
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            if (prevBtn) prevBtn.style.display = currentQuestionIndex > 0 ? 'inline-block' : 'none';
+            if (nextBtn) nextBtn.style.display = currentQuestionIndex < questions.length - 1 ? 'inline-block' : 'none';
+            if (submitBtn) submitBtn.style.display = currentQuestionIndex === questions.length - 1 ? 'inline-block' : 'none';
+        }
+
+        // Navigation Functions
+        function nextQuestion() {
+            if (saveCurrentResponse()) {
+                if (currentQuestionIndex < questions.length - 1) {
+                    currentQuestionIndex++;
+                    renderQuestion();
+                    updateProgress();
+                }
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                saveCurrentResponse();
+                currentQuestionIndex--;
+                renderQuestion();
+                updateProgress();
+            }
+        }
+
+        // Save Current Response
+        function saveCurrentResponse() {
+            const question = questions[currentQuestionIndex];
+            const selectedOption = document.querySelector(`input[name="q${question.id}"]:checked`);
+            
+            if (!selectedOption) {
+                alert('Please select an answer before proceeding.');
+                return false;
+            }
+            
+            responses[question.id] = parseInt(selectedOption.value);
+            return true;
+        }
+
+        // Update Progress Bar
+        function updateProgress() {
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+        }
+
+        // Submit Assessment
+        function submitAssessment() {
+            if (saveCurrentResponse()) {
+                calculateResults();
+                showResults();
+            }
+        }
+
+        // Calculate Results
+        function calculateResults() {
+            // Initialize category scores
+            const categories = [...new Set(questions.map(q => q.category))];
+            categories.forEach(cat => {
+                categoryScores[cat] = { total: 0, count: 0, average: 0 };
+            });
+
+            // Calculate scores
+            questions.forEach(question => {
+                const response = responses[question.id];
+                if (response) {
+                    categoryScores[question.category].total += response;
+                    categoryScores[question.category].count++;
+                }
+            });
+
+            // Calculate averages
+            Object.keys(categoryScores).forEach(category => {
+                const score = categoryScores[category];
+                score.average = (score.total / score.count) * 20; // Convert to 0-100 scale
+            });
+        }
+
+        // Show Results
+        function showResults() {
+            document.getElementById('questionsScreen').classList.remove('active');
+            document.getElementById('resultsScreen').classList.add('active');
+
+            // Calculate overall score
+            const overallScore = calculateOverallScore();
+            
+            // Animate score circle
+            animateScoreCircle(overallScore);
+            
+            // Display maturity level
+            displayMaturityLevel(overallScore);
+            
+            // Display category results
+            displayCategoryResults();
+            
+            // Display strengths and weaknesses
+            analyzeStrengthsWeaknesses();
+            
+            // Display recommendations
+            generateRecommendations();
+            
+            // Draw radar chart
+            drawRadarChart();
+        }
+
+        // Calculate Overall Score
+        function calculateOverallScore() {
+            const scores = Object.values(categoryScores).map(c => c.average);
+            return Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+        }
+
+        // Animate Score Circle
+        function animateScoreCircle(score) {
+            const circle = document.getElementById('scoreCircle');
+            const scoreText = document.getElementById('scoreText');
+            const circumference = 565.48;
+            const offset = circumference - (score / 100) * circumference;
+            
+            setTimeout(() => {
+                circle.style.strokeDashoffset = offset;
+                circle.style.transition = 'stroke-dashoffset 2s ease';
+                
+                // Animate score number
+                let currentScore = 0;
+                const increment = score / 50;
+                const timer = setInterval(() => {
+                    currentScore += increment;
+                    if (currentScore >= score) {
+                        currentScore = score;
+                        clearInterval(timer);
+                    }
+                    scoreText.textContent = Math.round(currentScore);
+                }, 40);
+            }, 500);
+        }
+
+        // Display Maturity Level
+        function displayMaturityLevel(score) {
+            const levelDiv = document.getElementById('maturityLevel');
+            let level, description, className;
+            
+            if (score < 20) {
+                level = "Initial";
+                description = "Ad-hoc processes, reactive response, limited awareness";
+                className = "level-initial";
+            } else if (score < 40) {
+                level = "Developing";
+                description = "Basic processes emerging, some proactive measures";
+                className = "level-developing";
+            } else if (score < 60) {
+                level = "Defined";
+                description = "Standardized processes, regular training, good awareness";
+                className = "level-defined";
+            } else if (score < 80) {
+                level = "Managed";
+                description = "Quantified processes, predictive capabilities, strong culture";
+                className = "level-managed";
+            } else {
+                level = "Optimized";
+                description = "Continuous improvement, innovation, industry leadership";
+                className = "level-optimized";
+            }
+            
+            levelDiv.className = `maturity-level ${className}`;
+            levelDiv.innerHTML = `
+                <h3>${level} Maturity</h3>
+                <p>${description}</p>
+            `;
+        }
+
+        // Display Category Results
+        function displayCategoryResults() {
+            const container = document.getElementById('categoryResults');
+            container.innerHTML = '<h3>Detailed Category Analysis</h3>';
+            
+            Object.entries(categoryScores).forEach(([category, score]) => {
+                const card = document.createElement('div');
+                card.className = 'category-card';
+                card.innerHTML = `
+                    <h4>${category}</h4>
+                    <div class="score-bar">
+                        <div class="score-bar-fill" style="width: ${score.average}%">
+                            ${Math.round(score.average)}%
+                        </div>
+                    </div>
+                    <p>${getCategoryInsight(category, score.average)}</p>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Get Category Insight
+        function getCategoryInsight(category, score) {
+            const insights = {
+                "Cognitive Readiness": {
+                    low: "Teams struggle with adaptability and problem-solving under pressure.",
+                    medium: "Moderate cognitive flexibility with room for enhanced training.",
+                    high: "Excellent mental agility and adaptive problem-solving capabilities."
+                },
+                "Communication Systems": {
+                    low: "Communication breakdowns are common, creating dangerous gaps.",
+                    medium: "Basic communication protocols exist but need strengthening.",
+                    high: "Robust, redundant communication ensuring information flow."
+                },
+                "Leadership & Culture": {
+                    low: "Leadership gaps and cultural barriers hinder resilience.",
+                    medium: "Developing leadership capabilities and cultural alignment.",
+                    high: "Strong leadership and resilience-oriented culture."
+                },
+                "Training & Preparedness": {
+                    low: "Insufficient training leaves teams unprepared for crisis.",
+                    medium: "Basic training programs need enhancement and frequency.",
+                    high: "Comprehensive, realistic training creating readiness."
+                },
+                "Stress Management": {
+                    low: "Poor stress management leading to performance degradation.",
+                    medium: "Some stress support but lacking comprehensive approach.",
+                    high: "Excellent stress resilience and support systems."
+                },
+                "Learning & Adaptation": {
+                    low: "Limited learning from incidents, slow improvement cycles.",
+                    medium: "Basic learning processes with opportunity for systematization.",
+                    high: "Continuous learning culture driving constant improvement."
+                }
+            };
+            
+            const level = score < 40 ? 'low' : score < 70 ? 'medium' : 'high';
+            return insights[category][level];
+        }
+
+        // Analyze Strengths and Weaknesses
+        function analyzeStrengthsWeaknesses() {
+            const sortedCategories = Object.entries(categoryScores)
+                .sort((a, b) => b[1].average - a[1].average);
+            
+            const strengths = sortedCategories.slice(0, 3).filter(c => c[1].average >= 60);
+            const weaknesses = sortedCategories.slice(-3).filter(c => c[1].average < 60);
+            
+            // Display Strengths
+            const strengthsList = document.getElementById('strengthsList');
+            if (strengths.length > 0) {
+                strengths.forEach(([category, score]) => {
+                    const item = document.createElement('div');
+                    item.className = 'strength-item';
+                    item.innerHTML = `
+                        <span class="icon">✓</span>
+                        <div>
+                            <strong>${category}</strong>: ${Math.round(score.average)}% maturity
+                            <br><small>${getStrengthDescription(category)}</small>
+                        </div>
+                    `;
+                    strengthsList.appendChild(item);
+                });
+            } else {
+                strengthsList.innerHTML = '<p>Focus on building foundational capabilities first.</p>';
+            }
+            
+            // Display Weaknesses
+            const weaknessesList = document.getElementById('weaknessesList');
+            weaknesses.forEach(([category, score]) => {
+                const item = document.createElement('div');
+                item.className = 'weakness-item';
+                item.innerHTML = `
+                    <span class="icon">!</span>
+                    <div>
+                        <strong>${category}</strong>: ${Math.round(score.average)}% maturity
+                        <br><small>${getWeaknessDescription(category)}</small>
+                    </div>
+                `;
+                weaknessesList.appendChild(item);
+            });
+        }
+
+        // Get Strength Description
+        function getStrengthDescription(category) {
+            const descriptions = {
+                "Cognitive Readiness": "Strong mental agility provides competitive advantage in crisis.",
+                "Communication Systems": "Effective information flow enables rapid response.",
+                "Leadership & Culture": "Leadership excellence drives organizational resilience.",
+                "Training & Preparedness": "Well-prepared teams reduce incident impact.",
+                "Stress Management": "Psychological resilience maintains performance under pressure.",
+                "Learning & Adaptation": "Continuous improvement culture accelerates growth."
+            };
+            return descriptions[category];
+        }
+
+        // Get Weakness Description
+        function getWeaknessDescription(category) {
+            const descriptions = {
+                "Cognitive Readiness": "Limited adaptability increases vulnerability to novel threats.",
+                "Communication Systems": "Poor communication amplifies crisis impact.",
+                "Leadership & Culture": "Cultural barriers prevent effective crisis response.",
+                "Training & Preparedness": "Inadequate preparation increases risk exposure.",
+                "Stress Management": "Poor stress management degrades performance.",
+                "Learning & Adaptation": "Slow learning cycles prevent improvement."
+            };
+            return descriptions[category];
+        }
+
+        // Generate Recommendations
+        function generateRecommendations() {
+            const recommendationsList = document.getElementById('recommendationsList');
+            const sortedCategories = Object.entries(categoryScores)
+                .sort((a, b) => a[1].average - b[1].average);
+            
+            const priorities = sortedCategories.slice(0, 3);
+            
+            priorities.forEach(([category, score], index) => {
+                const item = document.createElement('div');
+                item.className = 'recommendation-item';
+                item.innerHTML = `
+                    <span class="icon">${index + 1}</span>
+                    <div>
+                        <strong>${category} Enhancement</strong>
+                        <br>${getRecommendation(category, score.average)}
+                    </div>
+                `;
+                recommendationsList.appendChild(item);
+            });
+        }
+
+        // Get Recommendation
+        function getRecommendation(category, score) {
+            const recommendations = {
+                "Cognitive Readiness": score < 40 
+                    ? "Implement cognitive flexibility training and bias awareness workshops immediately."
+                    : "Enhance decision-making simulations and scenario-based training exercises.",
+                "Communication Systems": score < 40
+                    ? "Establish redundant communication channels and crisis communication protocols."
+                    : "Optimize information flow patterns and implement advanced collaboration tools.",
+                "Leadership & Culture": score < 40
+                    ? "Develop psychological safety initiatives and distributed leadership programs."
+                    : "Strengthen resilience culture through leadership development and empowerment.",
+                "Training & Preparedness": score < 40
+                    ? "Design comprehensive crisis simulation program with monthly exercises."
+                    : "Advance training realism and incorporate emerging threat scenarios.",
+                "Stress Management": score < 40
+                    ? "Implement employee support programs and stress monitoring systems."
+                    : "Enhance proactive wellness initiatives and resilience building programs.",
+                "Learning & Adaptation": score < 40
+                    ? "Establish formal after-action review process and knowledge management system."
+                    : "Accelerate learning cycles through AI-powered insight generation."
+            };
+            return recommendations[category];
+        }
+
+        // Draw Radar Chart
+        function drawRadarChart() {
+            const canvas = document.getElementById('radarChart');
+            const ctx = canvas.getContext('2d');
+            const centerX = 200;
+            const centerY = 200;
+            const radius = 150;
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, 400, 400);
+            
+            // Categories and scores
+            const categories = Object.keys(categoryScores);
+            const scores = categories.map(cat => categoryScores[cat].average);
+            const angleStep = (Math.PI * 2) / categories.length;
+            
+            // Draw grid
+            ctx.strokeStyle = '#e0e0e0';
+            ctx.fillStyle = '#f5f5f5';
+            
+            for (let level = 5; level > 0; level--) {
+                ctx.beginPath();
+                for (let i = 0; i <= categories.length; i++) {
+                    const angle = i * angleStep - Math.PI / 2;
+                    const x = centerX + Math.cos(angle) * (radius * level / 5);
+                    const y = centerY + Math.sin(angle) * (radius * level / 5);
+                    if (i === 0) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                }
+                ctx.closePath();
+                ctx.stroke();
+                if (level === 5) ctx.fill();
+            }
+            
+            // Draw axes
+            categories.forEach((category, index) => {
+                const angle = index * angleStep - Math.PI / 2;
+                const x = centerX + Math.cos(angle) * radius;
+                const y = centerY + Math.sin(angle) * radius;
+                
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.lineTo(x, y);
+                ctx.strokeStyle = '#e0e0e0';
+                ctx.stroke();
+                
+                // Draw labels
+                const labelX = centerX + Math.cos(angle) * (radius + 20);
+                const labelY = centerY + Math.sin(angle) * (radius + 20);
+                
+                ctx.font = '12px sans-serif';
+                ctx.fillStyle = '#2C3E50';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                
+                // Shorten category names for display
+                const shortNames = {
+                    "Cognitive Readiness": "Cognitive",
+                    "Communication Systems": "Communication",
+                    "Leadership & Culture": "Leadership",
+                    "Training & Preparedness": "Training",
+                    "Stress Management": "Stress Mgmt",
+                    "Learning & Adaptation": "Learning"
+                };
+                
+                ctx.fillText(shortNames[category], labelX, labelY);
+            });
+            
+            // Draw data
+            ctx.beginPath();
+            scores.forEach((score, index) => {
+                const angle = index * angleStep - Math.PI / 2;
+                const distance = (score / 100) * radius;
+                const x = centerX + Math.cos(angle) * distance;
+                const y = centerY + Math.sin(angle) * distance;
+                
+                if (index === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+            ctx.closePath();
+            
+            // Fill and stroke the radar
+            ctx.fillStyle = 'rgba(52, 152, 219, 0.3)';
+            ctx.fill();
+            ctx.strokeStyle = '#3498DB';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // Draw data points
+            scores.forEach((score, index) => {
+                const angle = index * angleStep - Math.PI / 2;
+                const distance = (score / 100) * radius;
+                const x = centerX + Math.cos(angle) * distance;
+                const y = centerY + Math.sin(angle) * distance;
+                
+                ctx.beginPath();
+                ctx.arc(x, y, 5, 0, Math.PI * 2);
+                ctx.fillStyle = '#3498DB';
+                ctx.fill();
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            });
+        }
+
+        // Export Results
+        function exportResults() {
+            const overallScore = calculateOverallScore();
+            const date = new Date().toLocaleDateString();
+            
+            let reportContent = `HUMAN FACTOR MATURITY ASSESSMENT REPORT\n`;
+            reportContent += `Generated: ${date}\n\n`;
+            reportContent += `OVERALL MATURITY SCORE: ${overallScore}%\n`;
+            reportContent += `MATURITY LEVEL: ${getMaturityLevelName(overallScore)}\n\n`;
+            
+            reportContent += `CATEGORY SCORES:\n`;
+            Object.entries(categoryScores).forEach(([category, score]) => {
+                reportContent += `${category}: ${Math.round(score.average)}%\n`;
+            });
+            
+            reportContent += `\n\nDETAILED RESPONSES:\n`;
+            questions.forEach(question => {
+                const response = responses[question.id];
+                reportContent += `\nQ${question.id}: ${question.text}\n`;
+                reportContent += `Response: ${question.options.find(o => o.value === response)?.text || 'Not answered'}\n`;
+            });
+            
+            // Create download
+            const blob = new Blob([reportContent], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `HumanFactorAssessment_${date.replace(/\//g, '-')}.txt`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+            
+            alert('Report downloaded successfully!');
+        }
+
+        // Get Maturity Level Name
+        function getMaturityLevelName(score) {
+            if (score < 20) return "Initial";
+            if (score < 40) return "Developing";
+            if (score < 60) return "Defined";
+            if (score < 80) return "Managed";
+            return "Optimized";
+        }
+
+        // Restart Assessment
+        function restartAssessment() {
+            if (confirm('Are you sure you want to restart the assessment? All current responses will be lost.')) {
+                currentQuestionIndex = 0;
+                responses = {};
+                categoryScores = {};
+                document.getElementById('resultsScreen').classList.remove('active');
+                document.getElementById('welcomeScreen').classList.add('active');
+                document.getElementById('progressBar').style.width = '0%';
+            }
+        }
+    </script>
+</body>
+</html>
